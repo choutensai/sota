@@ -10,7 +10,7 @@ After the robots move to their designated positions, each robot independently so
 \label{fig:formation}
 \end{figure}
 
-During the rotational motion, each robot independently estimates the object's CoM using RLS, based on successive measurements of its contact point position and velocity and the object's angular velocity. Note that, since the contact point is assumed to be fixed relative to the robot, its position and velocity can be derived from the robot's pose, linear velocity, and angular velocity.
+During the rotational motion, each robot independently estimates the object's CoM using RLS, based on successive measurements of its contact point position and velocity and the object's angular velocity. Note that, since the contact point is assumed to be fixed relative to both the object and the robot, its position and velocity can be derived from the robot's pose, linear velocity, and angular velocity.
 To account for sensing imperfections, the contact point position and velocity and the object's angular velocity measured by each robot are corrupted by independent zero-mean Gaussian white noise with standard deviations $\sigma_p = 2$\,mm, $\sigma_v = 0.01$\,m/s and $\sigma_\omega = 0.02$\,rad/s, respectively.
 
 \begin{figure}[!t]
