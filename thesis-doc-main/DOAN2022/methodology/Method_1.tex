@@ -29,25 +29,14 @@ The positive lower bound $f_{\min}>0$ ensures that every robot maintains contact
 \tau
 =
 \sum_{i=1}^{N}
-\left(
-\mathbf{p}_{i}-\mathbf{p}_{C}
-\right)^{\perp T}
-\mathbf{F}_{i}
-\label{eq:tau}
-\end{equation}
-where $\mathbf{p}_C$ denotes the position of the object's CoM, and $(\cdot)^\perp$ denotes the perpendicular operator, defined as
-$\mathbf{v}^\perp = \mathbf{Q}\mathbf{v}$, with
-$\mathbf{Q}=\begin{bmatrix}0&-1\\1&0\end{bmatrix}$. The force vector of robot $i$ is $\mathbf{F}_i=f_i\mathbf{n}_i$, with $\mathbf{n}_i$ being the inward unit normal vector of the object's boundary at the contact point. Friction between the object and the ground is not explicitly modeled, since an accurate dynamic prediction of the object's motion is not required. Equation \eqref{eq:tau} can be rewritten as:
-
-\begin{equation}
-\tau
-=
-\sum_{i=1}^{N}
 \mathbf{p}_{i}^{\perp T}\mathbf{F}_{i}
 -
 \mathbf{p}_{C}^{\perp T}\mathbf{F}
 \label{eq:tau2}
 \end{equation}
+where $\mathbf{p}_C$ denotes the position of the object's CoM, and $(\cdot)^\perp$ denotes the perpendicular operator, defined as
+$\mathbf{v}^\perp = \mathbf{Q}\mathbf{v}$, with
+$\mathbf{Q}=\begin{bmatrix}0&-1\\1&0\end{bmatrix}$. The force vector of robot $i$ is $\mathbf{F}_i=f_i\mathbf{n}_i$, with $\mathbf{n}_i$ being the inward unit normal vector of the object's boundary at the contact point. Friction between the object and the ground is not explicitly modeled, since an accurate dynamic prediction of the object's motion is not required.
 
 \subsection{Estimation algorithm}
 
