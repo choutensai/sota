@@ -1,9 +1,11 @@
 \section{Methodology}
 \label{sec:method}
 
-\subsection{Formulation}
+\subsection{System Modeling}
 
-The system consists of $N$ omnidirectional mobile robots manipulating an object of polygonal shape whose motion is constrained to a 2D plane using pushing interactions, with all positions, velocities, and forces expressed in a world-fixed reference frame $\mathcal{W}$. The primary objective is for the robots to cooperatively estimate the center of mass (CoM) of the object in a distributed manner. It is assumed that the object's pose (position and orientation) and 2D geometry are known to all robots, and neither the object nor the robots are subject to kinematic constraints. Each robot $i$ has a circular footprint with radius $r_R$, can exert a normal force $f_i$ within a limited range, $f_{\min} \leq f_i \leq f_{\max}$, and measure the position $\mathbf{p}_i$ and velocity $\dot{\mathbf{p}}_i$ at its contact point on the object's surface, as well as the object's angular velocity $\omega_o$. The forces applied to the object by the robots are represented by the vector
+Consider a system of $N$ omnidirectional mobile robots manipulating a planar polygonal object through pushing interactions, {\color{red}as shown in Fig.~\ref{fig:system}.} 
+%All positions, velocities, and forces expressed in a world-fixed reference frame $\mathcal{W}$. The primary objective is for the robots to cooperatively estimate the object's COM in a distributed manner. 
+It is assumed that the object's pose (position and orientation) and planar geometry are known to all robots and that neither the object nor the robots are subject to kinematic constraints. Each robot $i$ has a circular footprint with radius $r_R$, can apply a normal pushing force $f_i$ within a limited range, $f_{\min} \leq f_i \leq f_{\max}$. Each robot $i$ is able to measure the position $\mathbf{p}_i$ and velocity $\dot{\mathbf{p}}_i$ of its contact point with the object, as well as the object's angular velocity $\omega_o$. {\color{red}The vector of robot pushing force is defined as follows:
 $
 \mathbf{f}=[f_1,\ldots,f_N]^T \in
 \mathcal{F}
@@ -15,7 +17,11 @@ f_{\min}\leq f_i\leq f_{\max},
 \; i=1,\ldots,N
 \right\}.
 $
-The positive lower bound $f_{\min}>0$ ensures that every robot maintains contact with the object. It is also assumed that the robots are able to maintain continuous contact with the object without sliding along its boundary, so that each contact point remains fixed on the object, and accurately regulate the pushing force at their corresponding contact points throughout the manipulation process. The net pushing force and torque exerted by all robots on the object are described as:
+}
+The positive lower bound $f_{\min}>0$ ensures that every robot maintains contact with the object. It is further assumed that the contact points remain fixed on the object throughout the manipulation process,i.e., no sliding occurs along the object boundary, and the robots can accurately regulate their pushing forces.
+
+Under these assumptions, the resultant force and torque exerted on the object by the robot team are given by:
+
 
 \begin{equation}
 \mathbf{F}
@@ -36,11 +42,11 @@ The positive lower bound $f_{\min}>0$ ensures that every robot maintains contact
 \end{equation}
 where $\mathbf{p}_C$ denotes the position of the object's CoM, and $(\cdot)^\perp$ denotes the perpendicular operator, defined as
 $\mathbf{v}^\perp = \mathbf{Q}\mathbf{v}$, with
-$\mathbf{Q}=\begin{bmatrix}0&-1\\1&0\end{bmatrix}$. The force vector of robot $i$ is $\mathbf{F}_i=f_i\mathbf{n}_i$, with $\mathbf{n}_i$ being the inward unit normal vector of the object's boundary at the contact point. Friction between the object and the ground is not explicitly modeled, since an accurate dynamic prediction of the object's motion is not required.
+$\mathbf{Q}=\begin{bmatrix}0&-1\\1&0\end{bmatrix}$. The force applied by robot $i$ is given by $\mathbf{F}_i=f_i\mathbf{n}_i$, with $\mathbf{n}_i$ denotes the inward unit normal vector to the object's boundary at the contact point. Friction between the object and the ground is not explicitly modeled, as accurate prediction of the object's dynamic motion is not required by the proposed estimation method.
 
-\subsection{Estimation algorithm}
+\subsection{Distributed CoM Estimation}
 
-When the object undergoes planar rotational motion, all contact points rotate instantaneously about the same instantaneous center of rotation (ICR). The velocity of each contact point is tangential to its instantaneous circular trajectory and therefore perpendicular to the line connecting the contact point to the ICR. When $\omega_o\neq0$, the ICR can be geometrically determined from the velocity measurements at any contact point using the following equation:
+When the object undergoes planar rotational motion, all contact points instantaneously rotate about the common instantaneous center of rotation (ICR). The velocity of each contact point is tangential to its circular trajectory and therefore perpendicular to the line connecting the contact point to the ICR. When $\omega_o\neq0$, the ICR can be geometrically determined from the velocity measurements at any contact point using the following equation:
 
 \begin{equation}
 \mathbf{p}_{\mathrm{ICR}}
@@ -52,7 +58,7 @@ When the object undergoes planar rotational motion, all contact points rotate in
 \label{eq:icr}
 \end{equation}
 
-The proposed distributed estimation strategy aims to generate approximately pure rotational motion of the object by coordinating the robot formation and the forces exerted by the robots such that the net force on the object vanishes, i.e., $\mathbf{F}=\mathbf{0}$, while generating a nonzero nominal desired torque $\tau_d$. This condition decouples the net torque from the CoM position and reduces \eqref{eq:tau2} to:
+The proposed distributed estimation strategy aims to generate approximately pure rotational motion of the object by coordinating the robot formation and the forces exerted by the robots such that the resultant force on the object vanishes, i.e., $\mathbf{F}=\mathbf{0}$, while generating a nonzero nominal desired torque $\tau_d$. Under this condition, the resultant torque becomes independent of the CoM position, and expressed as follows:
 \begin{equation}
 \tau
 =
@@ -61,7 +67,7 @@ The proposed distributed estimation strategy aims to generate approximately pure
 \label{eq:tau3}
 \end{equation}
 
-Assuming that the object is initially at rest and that the resultant translational friction force and external disturbances are negligible, the object's CoM remains approximately stationary throughout the manipulation process, thereby approximately coinciding with the ICR. Consequently, $\mathbf{p}_C \approx \mathbf{p}_{\mathrm{ICR}}$ can be treated as a constant parameter. Multiplying \eqref{eq:icr} by $\omega_o$ yields, for robot $i$ at time step $t$, the linear measurement model
+Assuming that the object is initially at rest and that the resultant translational friction force and external disturbances are negligible, the object's CoM remains approximately stationary throughout the manipulation process, and therefore approximately coincides with the ICR. Consequently, $\mathbf{p}_C \approx \mathbf{p}_{\mathrm{ICR}}$ can be seen as a constant parameter. Multiplying \eqref{eq:icr} by $\omega_o$ yields the linear measurement model for robot $i$ at time step $t$ as follows:
 \begin{equation}
 \mathbf{y}_i(t)
 =
@@ -72,7 +78,10 @@ Assuming that the object is initially at rest and that the resultant translation
 \boldsymbol{\varepsilon}_i(t),
 \label{eq:rls_model}
 \end{equation}
-where $\boldsymbol{\varepsilon}_i(t)$ accounts for measurement noise and modeling errors. Each robot then locally estimates $\mathbf{p}_C$ from \eqref{eq:rls_model} using recursive least squares (RLS) with a forgetting factor $0<\mu\leq1$. Since the regressor is $\omega_o(t)\mathbf{I}_2$, the RLS estimate reduces to the weighted average
+where $\boldsymbol{\varepsilon}_i(t)$ accounts for measurement noise and modeling errors. 
+
+Each robot $i$ then locally estimates $\mathbf{p}_C$ from \eqref{eq:rls_model} using recursive least squares (RLS) with the scalar regressor $\omega_o(t)$ and a forgetting factor $0<\mu\leq1$. The resulting weighted least-squares problem admits the following closed-form solution:
+
 \begin{equation}
 \hat{\mathbf{p}}_C(t)
 =
@@ -80,15 +89,15 @@ where $\boldsymbol{\varepsilon}_i(t)$ accounts for measurement noise and modelin
 {\sum_{j=1}^{t}\mu^{t-j}\,\omega_o(j)^2},
 \label{eq:rls_estimate}
 \end{equation}
-in which samples with faster rotation are weighted more heavily. Because the measured angular velocity appears in both the regressor and $\mathbf{y}_i$, its noise biases the estimate toward the contact point, but this bias is negligible when $|\omega_o|$ is large relative to the noise level.
+in which samples with faster rotation are weighted more heavily. Because the measured angular velocity appears in both the regressor  and $\mathbf{y}_i$, its noise biases the estimate toward the contact point, but this bias is negligible when $|\omega_o|$ is large relative to the noise level.
 
-The desired torque, whose magnitude should be sufficient to initiate rotational motion, can be agreed upon by all robots through communication or a consensus algorithm. Since the required torque is not known a priori, the trial can be repeated with a progressively increased $\tau_d$, within the feasible torque range of the formation, until rotational motion is observed. If $\tau_d$ exceeds this range, the formation synthesis is repeated. After rotation is induced, a single continuous rotational motion is sufficient for the estimation, without repositioning the robots. Communication is therefore required only to set up each trial, namely to agree on $\tau_d$, synthesize the formation, and assign the robot positions. During pushing, no information is exchanged, and each robot estimates $\mathbf{p}_C$ from its own measurements.
+The desired torque, whose magnitude must be sufficient to initiate object rotation, can be agreed upon by all robots through communication or a consensus algorithm. Since the required torque is not known a priori, the trial can be repeated with a progressively increased $\tau_d$, within the feasible torque range of the formation, until rotational motion is achieved. If $\tau_d$ exceeds this range, the formation synthesis is repeated. After rotation is induced, a single continuous rotational motion is sufficient for the estimation, without reconfigurating the robots. Communication is therefore required only to set up each trial, namely to agree on $\tau_d$, synthesize the formation, and assign the robot positions. During pushing, no information is exchanged, and each robot estimates $\mathbf{p}_C$ from its own measurements.
 
-The estimation problem can now be divided into two subproblems: formation synthesis and force control. The objective of the formation synthesis problem is to find a formation of the robots around the object that is able to cooperatively exert the desired force and torque on the object. The force control problem determines the forces to be exerted by each robot to achieve the desired net force and torque on the object.
+The estimation problem can now be divided into two subproblems: formation synthesis and force control. The objective of the formation synthesis problem is to find a formation of the robots around the object that is able to cooperatively exert the desired force and torque on the object. The force control problem determines the forces to be exerted by each robot to achieve the desired resultant force and torque on the object.
 
-\subsection{Formation synthesis}
+\subsection{Robot Formation Configuration}
 
-Before deriving a method for determining the robot configuration around the object, it is necessary to first define the set of feasible contact points. Since contacts are restricted to the object boundary, the contact point search space is constructed directly along its polygonal edges. A segment of length $d_s$ adjacent to each vertex may be excluded to ensure that each robot establishes a well-defined contact with a single edge. Denoting the $M$ vertices of the polygon by $\mathbf{v}_1,\ldots,\mathbf{v}_M$ (with $\mathbf{v}_{M+1}=\mathbf{v}_1$) and the length of the $k$-th edge by $\ell_k=\|\mathbf{v}_{k+1}-\mathbf{v}_k\|$, assumed to satisfy $\ell_k>2d_s$, the set of feasible contact points is given by
+Before deriving a method for determining the robot configuration around the object, it is necessary to first define the set of feasible contact points. Since contacts are restricted to the object boundary, the contact point search space is constructed directly along its polygonal edges. {\color{red}A segment of length $d_s$ adjacent to each vertex may be excluded to ensure that each robot establishes a well-defined contact with a single edge}. Denoting the $M$ vertices of the polygon by $\mathbf{v}_1,\ldots,\mathbf{v}_M$ (with $\mathbf{v}_{M+1}=\mathbf{v}_1$) and the length of the $k$-th edge by $\ell_k=\|\mathbf{v}_{k+1}-\mathbf{v}_k\|$, assumed to satisfy $\ell_k>2d_s$, the set of feasible contact points is given by
 $
 \mathcal{C}
 =
@@ -165,6 +174,7 @@ The formation synthesis problem is formulated as:
 \label{eq:formation_synthesis}
 \end{subequations}
 where $d_{\min} > 2r_R$ is the minimum Euclidean distance between the robots to avoid collision. Constraint \eqref{eq:wrench_constraint} is equivalent to $\tau_d\in[\tau_{\min}(\mathbf{r}),\tau_{\max}(\mathbf{r})]$, i.e., there exists an admissible force vector $\mathbf{f}\in\mathcal{F}$ that produces zero net force and the desired torque $\tau_d$. It is essential that the constraints \eqref{eq:wrench_constraint} and \eqref{eq:distance_constraint} are satisfied to ensure that the desired wrench can be exerted by the formation without violating physical feasibility, while minimizing the objective function yields a configuration that is optimal with respect to the selected criteria. The objective function \eqref{eq:objective1} encodes a desirable property, which can be modified to include other metrics. In this case, only rotational robustness is considered. The formation synthesis problem is a non-convex optimization problem, which can be tackled using augmented Lagrangian particle swarm optimization (ALPSO) \cite{Sedlaczek2006Augmented}. To maintain the distributed nature of the system, each robot runs the optimization algorithm independently and shares its best particle with its neighbors. Once the optimal formation has been determined, the robots autonomously negotiate which position each robot should occupy. Based on the resulting assignment, each robot then navigates toward its designated position and establishes contact with the object boundary, thereby allowing the team to establish the desired manipulation configuration in a distributed manner.
+
 
 \subsection{Force control}
 
