@@ -58,7 +58,7 @@ When the object undergoes planar rotational motion, all contact points instantan
 \label{eq:icr}
 \end{equation}
 
-The proposed distributed estimation strategy aims to generate approximately pure rotational motion of the object by coordinating the robot formation and the forces exerted by the robots such that the resultant force on the object vanishes, i.e., $\mathbf{F}=\mathbf{0}$, while generating a nonzero nominal desired torque $\tau_d$. Under this condition, the resultant torque becomes independent of the CoM position, and expressed as follows:
+The proposed distributed estimation strategy aims to generate approximately pure rotational motion of the object by coordinating the robot formation and the forces exerted by the robots such that the resultant force on the object vanishes, i.e., $\mathbf{F}=\mathbf{0}$, while generating a nonzero nominal desired torque $\tau_d$. \rev{Substituting $\mathbf{F}=\mathbf{0}$ into \eqref{eq:tau2} eliminates the last term, since a system of forces with zero resultant is a pure couple whose moment is the same about any point. The resultant torque therefore does not depend on the unknown CoM position and can be computed from the contact points and normals alone:}
 \begin{equation}
 \tau
 =
@@ -75,21 +75,26 @@ Assuming that the object is initially at rest and that the resultant translation
 =
 \omega_o(t)\,\mathbf{p}_C
 +
-\boldsymbol{\varepsilon}_i(t),
+\boldsymbol{\varepsilon}_i(t)
 \label{eq:rls_model}
 \end{equation}
-where $\boldsymbol{\varepsilon}_i(t)$ accounts for measurement noise and modeling errors. 
+where $\boldsymbol{\varepsilon}_i(t)$ accounts for measurement noise and modeling errors. \rev{In the absence of noise, rigid-body kinematics give $\boldsymbol{\varepsilon}_i=\mathbf{v}_C^\perp$, where $\mathbf{v}_C$ is the velocity of the CoM, so the model is exact when the CoM is stationary.} 
 
-Each robot $i$ then locally estimates $\mathbf{p}_C$ from \eqref{eq:rls_model} using recursive least squares (RLS) with the scalar regressor $\omega_o(t)$ and a forgetting factor $0<\mu\leq1$. The resulting weighted least-squares problem admits the following closed-form solution:
+Each robot $i$ then locally estimates $\mathbf{p}_C$ from \eqref{eq:rls_model} using recursive least squares (RLS) with the scalar regressor $\omega_o(t)$ and a forgetting factor $0<\mu\leq1$\rev{, that is, by solving the weighted least-squares problem:
+\begin{equation}
+\hat{\mathbf{p}}_C(t)=\arg\min_{\mathbf{p}}\;\sum_{j=1}^{t}\mu^{t-j}\,\big\|\mathbf{y}_i(j)-\omega_o(j)\,\mathbf{p}\big\|^2
+\label{eq:wls}
+\end{equation}
+where each term is the squared residual between the measurement $\mathbf{y}_i(j)$ and its prediction $\omega_o(j)\,\mathbf{p}$ from \eqref{eq:rls_model} for a candidate CoM position $\mathbf{p}$, and the weight $\mu^{t-j}$ gradually discounts older samples. Setting the gradient of the cost in \eqref{eq:wls} to zero yields} the following closed-form solution:
 
 \begin{equation}
 \hat{\mathbf{p}}_C(t)
 =
 \frac{\sum_{j=1}^{t}\mu^{t-j}\,\omega_o(j)\,\mathbf{y}_i(j)}
-{\sum_{j=1}^{t}\mu^{t-j}\,\omega_o(j)^2},
+{\sum_{j=1}^{t}\mu^{t-j}\,\omega_o(j)^2}
 \label{eq:rls_estimate}
 \end{equation}
-in which samples with faster rotation are weighted more heavily. Because the measured angular velocity appears in both the regressor  and $\mathbf{y}_i$, its noise biases the estimate toward the contact point, but this bias is negligible when $|\omega_o|$ is large relative to the noise level.
+in which samples with faster rotation are weighted more heavily. \rev{The estimate is well defined once $\omega_o\neq0$. Since the regressor is a scalar, it can be computed recursively with constant memory as $\hat{\mathbf{p}}_C(t)=\mathbf{s}(t)/q(t)$, where $\mathbf{s}(t)=\mu\,\mathbf{s}(t-1)+\omega_o(t)\,\mathbf{y}_i(t)$ and $q(t)=\mu\,q(t-1)+\omega_o(t)^2$. As long as the object keeps rotating, the regressor is persistently exciting, and the estimate converges to $\mathbf{p}_C$ when the CoM is stationary~\cite{Ljung1999}.} Because the measured angular velocity appears in both the regressor  and $\mathbf{y}_i$, its noise biases the estimate toward the contact point, but this bias is negligible when $|\omega_o|$ is large relative to the noise level.
 
 The desired torque, whose magnitude must be sufficient to initiate object rotation, can be agreed upon by all robots through communication or a consensus algorithm. Since the required torque is not known a priori, the trial can be repeated with a progressively increased $\tau_d$, within the feasible torque range of the formation, until rotational motion is achieved. If $\tau_d$ exceeds this range, the formation synthesis is repeated. After rotation is induced, a single continuous rotational motion is sufficient for the estimation, without reconfigurating the robots. Communication is therefore required only to set up each trial, namely to agree on $\tau_d$, synthesize the formation, and assign the robot positions. During pushing, no information is exchanged, and each robot estimates $\mathbf{p}_C$ from its own measurements.
 
@@ -143,7 +148,7 @@ Since the admissible force set $\mathcal{F}$ is closed and bounded and the wrenc
 \mathbf{p}_i^{\perp T}\mathbf{F}_i
 \quad
 \text{s.t.}\quad
-\sum_{i=1}^{N}\mathbf{F}_i=\mathbf{0}.
+\sum_{i=1}^{N}\mathbf{F}_i=\mathbf{0}
 \end{aligned}
 \end{equation}
 
@@ -154,10 +159,10 @@ J_r(\mathbf{r}) =
 \min\left(
 \tau_{\max}(\mathbf{r})-\tau_d,\;
 \tau_d-\tau_{\min}(\mathbf{r})
-\right).
+\right)
 \end{equation}
 
-The formation synthesis problem is formulated as:
+\rev{The formation synthesis problem can now be understood as finding, for all robots, an overall configuration $\mathbf{r}\in\mathcal{P}$ that keeps the robots at a safe distance from each other and is able to cooperatively exert zero net force and the desired torque $\tau_d$ on the object, with the largest possible robustness margin $J_r$. This problem is} formulated as:
 
 \begin{subequations}
 \begin{align}
@@ -168,7 +173,7 @@ The formation synthesis problem is formulated as:
 & J_r(\mathbf{r}) \geq 0,
 \label{eq:wrench_constraint} \\[2mm]
 & \|\mathbf{r}_i-\mathbf{r}_j\| \geq d_{\min},
-\qquad \forall i \neq j .
+\qquad \forall i \neq j
 \label{eq:distance_constraint}
 \end{align}
 \label{eq:formation_synthesis}
@@ -178,7 +183,7 @@ where $d_{\min} > 2r_R$ is the minimum Euclidean distance between the robots to 
 
 \subsection{Force control}
 
-The next problem to be solved is to determine the forces to be exerted by each robot to achieve the desired net force and torque on the object. While a straightforward approach would be to solve \eqref{eq:force} and \eqref{eq:tau3} using a least-squares approach, this would fail to account for the physical limitations of the forces exerted by the robots, potentially yielding a physically infeasible solution. To address this limitation, the force control problem is formulated as an optimization problem:
+The next problem to be solved is to determine the forces to be exerted by each robot to achieve the desired net force and torque on the object. While a straightforward approach would be to solve \eqref{eq:force} and \eqref{eq:tau3} using a least-squares approach, this would fail to account for the physical limitations of the forces exerted by the robots, potentially yielding a physically infeasible solution. To address this limitation, \rev{the robots seek, for the formation obtained above, admissible pushing forces $\mathbf{f}\in\mathcal{F}$ that cancel the net force, bring the torque as close as possible to $\tau_d$, and share the pushing effort evenly. Accordingly, the force control problem is} formulated as an optimization problem:
 
 \begin{subequations}
 \begin{align}
@@ -197,7 +202,7 @@ The next problem to be solved is to determine the forces to be exerted by each r
 & \mathbf{F}=\mathbf{0},
 \label{eq:force_balance}\\
 & f_{\min} \leq f_i\leq f_{\max},
-\qquad i=1,\ldots,N.
+\qquad i=1,\ldots,N
 \label{eq:force_bound}
 \end{align}
 \label{eq:force_control}
