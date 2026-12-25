@@ -30,3 +30,39 @@ During the rotational motion, each robot independently estimates the object's Co
 To account for sensing imperfections, the contact point position and velocity and the object's angular velocity measured by each robot are corrupted by independent zero-mean Gaussian white noise with standard deviations $\sigma_p = 2$\,mm, $\sigma_v = 0.01$\,m/s and $\sigma_\omega = 0.02$\,rad/s, respectively.
 
 The estimation errors of all robots are shown in Fig.~\ref{fig:results}(d)--(f). Large errors are observed initially, since few measurements are available and the angular velocity of the object is still small at the onset of rotation. As more measurements are collected, the estimates of all robots converge rapidly, with the errors falling below $1$\,cm after approximately $1.2$, $0.75$ and $0.8$\,s for the three objects, respectively. After $1.5$\,s, the estimation errors of all robots remain below $9$\,mm and settle at around $4.3$, $1.7$ and $3.4$\,mm by the end of the experiment. Moreover, the estimates of the robots in each team converge to nearly the same value, showing that each robot can independently obtain an accurate CoM estimate without sharing its measurements.
+
+\revp{To compare the proposed estimator with the CoM observer of Franchi et al.~\cite{Franchi2015Decentralized}, both methods were simulated on the three objects of Table~\ref{tab:objects} with the same formations and sensor noise, using 30 noise realizations per object. Since the observer relies on frictionless free-body dynamics and exactly applied forces, the ground friction was removed and ideal actuators were used in this comparison, and $f_{\min}$ was lowered to $0.1$\,N so that both methods apply the same nominal torque $\tau=I\alpha_d$ with $\alpha_d=1$\,rad/s$^2$. The observer was given its best case, namely the true moment of inertia, contact positions and applied forces, robots able to pull as well as push, and a gain and translational excitation tuned for the lowest error, while it used the same noisy angular-velocity measurement as the proposed method. As shown in Fig.~\ref{fig:compare}, the errors of the proposed estimator fall below $1$\,cm after $0.39$, $0.43$ and $0.41$\,s for the three objects, compared with $2.7$, $4.1$ and $4.5$\,s for the observer, and reach $0.3$, $0.6$ and $0.6$\,mm after $5$\,s, compared with $2.4$, $3.5$ and $3.6$\,mm. In the first few tenths of a second, however, the initial guess of the observer at the centroid of the contact points is closer than the first estimates of the proposed method, which are obtained while the object still rotates slowly. Without friction, actuator mismatch degrades the proposed estimator, since the transient force imbalance gives the CoM a velocity that persists and shifts the ICR away from the CoM, whereas with ground friction, as in the previous experiments, this drift is prevented. Unlike the proposed method, the observer additionally estimates the mass and moment of inertia, but it requires a separate rotation phase to identify the moment of inertia, a nonzero net force that translates the object, and communication at every step, and its dynamic model no longer holds with ground friction. The key differences between the two methods are summarized in Table~\ref{tab:franchi}.}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{Result/figures/compare_franchi.pdf}
+\caption{\revp{CoM estimation error of the proposed method and of the observer of Franchi et al.~\cite{Franchi2015Decentralized} in its best case, without ground friction and with ideal actuators (mean $\pm$ standard deviation over 30 noise realizations, logarithmic scale). The dashed line indicates an error of $1$\,cm.}}
+\label{fig:compare}
+\end{figure}
+
+\begin{table}[!t]
+\centering
+\color{purple}
+\caption{Key differences between the method of Franchi et al.~\cite{Franchi2015Decentralized} and the proposed method}
+\label{tab:franchi}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.55cm}>{\raggedright\arraybackslash}p{2.75cm}>{\raggedright\arraybackslash}p{2.55cm}}
+\hline
+ & Franchi et al.~\cite{Franchi2015Decentralized} & Proposed \\
+\hline
+Contact & Grasp (push and pull) & Push only \\
+Ground friction & Not modeled (free-body dynamics) & Allowed (quasi-static sliding) \\
+Required knowledge & Applied forces, moment of inertia & None (kinematics only) \\
+Measurements & Contact-point velocity & Contact-point position and velocity, angular velocity \\
+Communication during estimation & At every step (dynamic consensus) & None \\
+Steps before the CoM estimate & Three (distances, $J$, observer) & One (rotation trial) \\
+Net force during CoM estimation & Nonzero (object translates) & Zero (object stays in place) \\
+Estimated parameters & Mass, $J$, CoM & CoM \\
+Time to $<1$\,cm$^{\ast}$ & $2.7$--$4.5$\,s & $0.39$--$0.43$\,s \\
+Error after 5\,s$^{\ast}$ & $2.4$--$3.6$\,mm & $0.3$--$0.6$\,mm \\
+\hline
+\multicolumn{3}{l}{$^{\ast}$Frictionless comparison with ideal actuators, observer in its best case.}
+\end{tabular}
+\end{table}
